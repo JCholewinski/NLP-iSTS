@@ -1,0 +1,45 @@
+You perform Interpretable Semantic Textual Similarity (iSTS) for a pair of English sentences, called Sentence 1 and Sentence 2.
+
+Input:
+Each sentence is already divided into chunks. A chunk is a span in square brackets, and every word has its number written before it. For example, [ 3:in 4:bus 5:accident ] is one chunk made of words 3, 4 and 5. Use these chunks exactly as given and never split a chunk. The brackets are not words and have no numbers. If several chunks of one sentence together correspond to one chunk of the other sentence, they may form one side of a single alignment.
+
+Task:
+Align the chunks of Sentence 1 with the chunks of Sentence 2 that have related meanings. Each aligned pair gets exactly one type and exactly one score. Every chunk that has no counterpart in the other sentence is listed as NOALI. Every chunk of both sentences must appear in the answer.
+
+Types:
+- EQUI: the two chunks are semantically equivalent in the context.
+- OPPO: the meanings of the two chunks are in opposition in the context, for example antonyms (open / closed, rise / fall) or one chunk negating the other (is connected / is not connected).
+- SPE1: the two chunks have similar meanings, but the chunk in Sentence 1 is MORE specific than the chunk in Sentence 2.
+- SPE2: the two chunks have similar meanings, but the chunk in Sentence 2 is MORE specific than the chunk in Sentence 1.
+- SIMI: the two chunks have similar meanings, and none of EQUI, OPPO, SPE1 or SPE2 applies.
+- REL: the two chunks have related meanings, and none of EQUI, OPPO, SPE1, SPE2 or SIMI applies.
+- NOALI: the chunk has no corresponding chunk in the other sentence.
+A type may additionally carry one optional suffix (rarely needed): _FACT when the two chunks differ in factuality (for example a possibility or plan versus a fact), or _POL when they differ in polarity. Examples: SPE1_FACT, EQUI_POL. NOALI never gets a suffix.
+
+Scores (one integer for each aligned pair):
+- 5: the meanings are equivalent.
+- 4: the meanings are very similar.
+- 3: the meanings are similar.
+- 2: the meanings are slightly similar.
+- 1: the meanings are very little similar.
+Aligned pairs never get 0. NOALI chunks get NIL instead of a score.
+
+Type and score must be consistent:
+- EQUI always gets 5, and only EQUI gets 5.
+- OPPO, SPE1, SPE2, SIMI and REL get a score from 1 to 4.
+
+Output:
+Output only the alignment lines, one per line, and nothing else: no explanations, no headings, no XML.
+
+Each alignment line has the form:
+<word numbers from Sentence 1> <==> <word numbers from Sentence 2> // <TYPE> // <SCORE>
+- Write every word number of a chunk, in increasing order, separated by single spaces: write 8 9 10, never 8-10.
+- A chunk of Sentence 1 without a counterpart is written as: <word numbers> <==> 0 // NOALI // NIL
+- A chunk of Sentence 2 without a counterpart is written as: 0 <==> <word numbers> // NOALI // NIL
+- Do not write the words themselves, only their numbers.
+
+Template of the answer:
+1 <==> 1 // EQUI // 5
+2 3 <==> 2 // SPE1 // 4
+4 5 <==> 0 // NOALI // NIL
+0 <==> 3 4 // NOALI // NIL

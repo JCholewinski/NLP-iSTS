@@ -1,0 +1,215 @@
+{
+  "method": "approximation",
+  "scenarios": {
+    "gold": {
+      "sample": {
+        "prompt": {
+          "mean": 788.8,
+          "max": 827,
+          "p99": 819
+        },
+        "completion": {
+          "mean": 56.2,
+          "max": 81,
+          "p99": 76
+        },
+        "total": {
+          "mean": 845.0,
+          "max": 900,
+          "p99": 894
+        }
+      },
+      "test": {
+        "prompt": {
+          "mean": 792.7,
+          "max": 987,
+          "p99": 863
+        },
+        "completion": {
+          "mean": 59.5,
+          "max": 173,
+          "p99": 124
+        },
+        "total": {
+          "mean": 852.2,
+          "max": 1160,
+          "p99": 981
+        }
+      },
+      "train": {
+        "prompt": {
+          "mean": 790.0,
+          "max": 886,
+          "p99": 857
+        },
+        "completion": {
+          "mean": 58.6,
+          "max": 151,
+          "p99": 116
+        },
+        "total": {
+          "mean": 848.6,
+          "max": 1026,
+          "p99": 967
+        }
+      },
+      "val": {
+        "prompt": {
+          "mean": 791.5,
+          "max": 994,
+          "p99": 861
+        },
+        "completion": {
+          "mean": 59.8,
+          "max": 206,
+          "p99": 140
+        },
+        "total": {
+          "mean": 851.3,
+          "max": 1200,
+          "p99": 1001
+        }
+      }
+    },
+    "system_a": {
+      "sample": {
+        "prompt": {
+          "mean": 764.9,
+          "max": 798,
+          "p99": 796
+        },
+        "completion": {
+          "mean": 56.2,
+          "max": 81,
+          "p99": 76
+        },
+        "total": {
+          "mean": 821.1,
+          "max": 877,
+          "p99": 865
+        }
+      },
+      "test": {
+        "prompt": {
+          "mean": 768.0,
+          "max": 924,
+          "p99": 824
+        },
+        "completion": {
+          "mean": 59.5,
+          "max": 173,
+          "p99": 124
+        },
+        "total": {
+          "mean": 827.5,
+          "max": 1097,
+          "p99": 946
+        }
+      },
+      "train": {
+        "prompt": {
+          "mean": 765.6,
+          "max": 848,
+          "p99": 822
+        },
+        "completion": {
+          "mean": 58.6,
+          "max": 151,
+          "p99": 116
+        },
+        "total": {
+          "mean": 824.2,
+          "max": 993,
+          "p99": 933
+        }
+      },
+      "val": {
+        "prompt": {
+          "mean": 767.0,
+          "max": 941,
+          "p99": 828
+        },
+        "completion": {
+          "mean": 59.8,
+          "max": 206,
+          "p99": 140
+        },
+        "total": {
+          "mean": 826.8,
+          "max": 1147,
+          "p99": 968
+        }
+      }
+    },
+    "system_b": {
+      "sample": {
+        "prompt": {
+          "mean": 869.9,
+          "max": 903,
+          "p99": 901
+        },
+        "completion": {
+          "mean": 101.6,
+          "max": 139,
+          "p99": 133
+        },
+        "total": {
+          "mean": 971.5,
+          "max": 1040,
+          "p99": 1036
+        }
+      },
+      "test": {
+        "prompt": {
+          "mean": 873.0,
+          "max": 1029,
+          "p99": 929
+        },
+        "completion": {
+          "mean": 107.2,
+          "max": 331,
+          "p99": 212
+        },
+        "total": {
+          "mean": 980.2,
+          "max": 1360,
+          "p99": 1140
+        }
+      },
+      "train": {
+        "prompt": {
+          "mean": 870.6,
+          "max": 953,
+          "p99": 927
+        },
+        "completion": {
+          "mean": 105.0,
+          "max": 243,
+          "p99": 198
+        },
+        "total": {
+          "mean": 975.6,
+          "max": 1194,
+          "p99": 1123
+        }
+      },
+      "val": {
+        "prompt": {
+          "mean": 872.0,
+          "max": 1046,
+          "p99": 933
+        },
+        "completion": {
+          "mean": 106.9,
+          "max": 368,
+          "p99": 224
+        },
+        "total": {
+          "mean": 978.9,
+          "max": 1414,
+          "p99": 1157
+        }
+      }
+    }
+  }
+}
