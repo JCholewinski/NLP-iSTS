@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Duże pliki (wagi modeli, checkpointy) i logi SLURM-a – trzymamy je poza repo
+work/
+logs/
+
+# Sztuczne dane do testu infrastruktury
+data_smoke/
