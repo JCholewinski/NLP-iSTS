@@ -77,7 +77,7 @@ def main() -> None:
     model = load_model_for_inference(run)
 
     for split in args.splits:
-        records = load_split(run.data_dir, run.scenario, split)
+        records = load_split(run.scenario, split)
         print(f"[{run.name}] predykcje {split}: {len(records)} par", flush=True)
         outputs = generate(
             model,

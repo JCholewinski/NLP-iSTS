@@ -1,22 +1,21 @@
-"""Wczytywanie danych w formacie uzgodnionym z osobą od danych.
+"""Wczytywanie danych zbudowanych przez scripts/build_data.py.
 
 Plik data/<scenariusz>/<split>.jsonl, jedna para zdań na linię:
     {"id": ..., "dataset": ..., "prompt": [system, user], "completion": [assistant], ...}
 """
 
 import json
-from pathlib import Path
 
 from datasets import Dataset
 
-from ists.config import CHAT_TEMPLATE_KWARGS
+from ists.config import CHAT_TEMPLATE_KWARGS, DATA_DIR
 
 REQUIRED_KEYS = ("id", "prompt", "completion")
 
 
-def load_split(data_dir: str | Path, scenario: str, split: str) -> list[dict]:
+def load_split(scenario: str, split: str) -> list[dict]:
     """Wczytuje jeden plik JSONL i sprawdza, czy każda linia ma wymagane pola."""
-    path = Path(data_dir) / scenario / f"{split}.jsonl"
+    path = DATA_DIR / scenario / f"{split}.jsonl"
     records = []
     with open(path, encoding="utf-8") as f:
         for line_no, line in enumerate(f, start=1):

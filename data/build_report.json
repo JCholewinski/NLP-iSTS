@@ -1,0 +1,61 @@
+{
+  "pairs": {
+    "headlines/train": 756,
+    "images/train": 750,
+    "answers-students/train": 330,
+    "headlines/test": 375,
+    "images/test": 375,
+    "answers-students/test": 344
+  },
+  "chunk_token_mismatch": [
+    "answers-students_test_252 (zdanie 1)",
+    "answers-students_test_252 (zdanie 2)"
+  ],
+  "sides_splitting_chunk": 3,
+  "label_normalization": {
+    "lines_with_modifiers": 35,
+    "noali_score_0_to_NIL": 66,
+    "noali_score_5_to_NIL": 4,
+    "noali_score_2_to_NIL": 4,
+    "noali_score_3_to_NIL": 3,
+    "noali_score_4_to_NIL": 1,
+    "noali_score_1_to_NIL": 1
+  },
+  "val_sizes": {
+    "headlines": 76,
+    "images": 75,
+    "answers-students": 33
+  },
+  "sides_splitting_chunk_pairs": [
+    "headlines_train_30"
+  ],
+  "split_sizes": {
+    "train": 1652,
+    "val": 184,
+    "test": 1094
+  },
+  "config": {
+    "raw_dir": "raw",
+    "out_dir": "data",
+    "prompts_dir": "prompts",
+    "seed": 42,
+    "val_fraction": 0.1,
+    "keep_modifiers": true,
+    "report": "data/build_report.json",
+    "expected_pairs": {
+      "headlines": {
+        "train": 756,
+        "test": 375
+      },
+      "images": {
+        "train": 750,
+        "test": 375
+      },
+      "answers-students": {
+        "train": 330,
+        "test": 344
+      }
+    },
+    "sample_per_dataset": 7
+  }
+}

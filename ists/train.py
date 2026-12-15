@@ -39,6 +39,11 @@ def parse_args() -> argparse.Namespace:
         type=int,
         help="przykłady na GPU w jednym kroku; zmniejsz przy braku pamięci (efektywny batch zostaje 4)",
     )
+    parser.add_argument(
+        "--fsdp-cpu-offload",
+        action="store_true",
+        help="pełny FT: trzyma wagi, gradienty i stan optymalizatora w RAM-ie (8B na 4× A100 40 GB)",
+    )
     parser.add_argument("--epochs", type=int, help="nadpisuje max_epochs, tylko do szybkich testów")
     return parser.parse_args()
 
@@ -55,10 +60,17 @@ def batch_layout(batch_size: int, world_size: int, micro_batch_size: int | None)
     return micro, batch_size // per_step
 
 
-def make_sft_config(run: RunConfig, world_size: int, micro_batch_size: int | None) -> SFTConfig:
+def make_sft_config(
+    run: RunConfig, world_size: int, micro_batch_size: int | None, fsdp_cpu_offload: bool
+) -> SFTConfig:
     hp = run.hyperparams
     micro, grad_accum = batch_layout(hp.batch_size, world_size, micro_batch_size)
     use_fsdp = run.method == "full" and world_size > 1
+    fsdp_config = {
+        "activation_checkpointing": True,
+        "state_dict_type": "FULL_STATE_DICT",  # zapis w zwykłym formacie Hugging Face
+        "cpu_offload": fsdp_cpu_offload,
+    }
     return SFTConfig(
         output_dir=str(run.checkpoint_dir),
         seed=run.seed,
@@ -79,9 +91,7 @@ def make_sft_config(run: RunConfig, world_size: int, micro_batch_size: int | Non
         activation_checkpointing_kwargs={"use_reentrant": False},
         # Pełny FT na kilku GPU: FSDP dzieli wagi, gradienty i stan optymalizatora między karty.
         fsdp=use_fsdp,
-        fsdp_config={"activation_checkpointing": True, "state_dict_type": "FULL_STATE_DICT"}
-        if use_fsdp
-        else None,
+        fsdp_config=fsdp_config if use_fsdp else None,
         logging_steps=10,
         report_to="none",
     )
@@ -126,10 +136,10 @@ def main() -> None:
     set_seed(run.seed)
 
     # SFTConfig tworzymy przed modelem: przy FSDP przygotowuje środowisko rozproszone.
-    sft_config = make_sft_config(run, world_size, args.micro_batch_size)
+    sft_config = make_sft_config(run, world_size, args.micro_batch_size, args.fsdp_cpu_offload)
     tokenizer = load_tokenizer(run.model_path)
-    train_records = load_split(run.data_dir, run.scenario, "train")
-    val_records = load_split(run.data_dir, run.scenario, "val")
+    train_records = load_split(run.scenario, "train")
+    val_records = load_split(run.scenario, "val")
     longest = check_lengths(train_records + val_records, tokenizer, run.hyperparams.max_length)
     print(f"[{run.name}] train: {len(train_records)}, val: {len(val_records)}, "
           f"najdłuższy przykład: {longest} tokenów, GPU: {world_size}", flush=True)

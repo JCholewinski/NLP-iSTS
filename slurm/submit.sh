@@ -3,7 +3,7 @@
 #
 # Użycie:  slurm/submit.sh <klaster> <model> <metoda> <scenariusz> [seedy...]
 #   slurm/submit.sh athena qwen3-8b lora gold
-#   slurm/submit.sh lem qwen3-8b full system_b 1 2
+#   slurm/submit.sh athena qwen3-8b full system_b 1 2
 #   DRY_RUN=1 slurm/submit.sh athena qwen3-8b qlora gold   # tylko wypisuje komendy sbatch
 
 set -euo pipefail

@@ -1,0 +1,10 @@
+{
+  "raw_dir": "raw",
+  "data_dir": "data",
+  "eval_dir": "eval",
+  "perl": "perl",
+  "eval_scripts": {
+    "no_penalty": "evalF1_no_penalty.pl",
+    "penalty": "evalF1_penalty.pl"
+  }
+}

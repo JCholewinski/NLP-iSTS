@@ -7,5 +7,7 @@ __pycache__/
 work/
 logs/
 
-# Sztuczne dane do testu infrastruktury
-data_smoke/
+# Pliki pochodne ewaluacji (odtwarzalne z pred_*.jsonl) i test round trip
+runs/*/wa_*/
+runs/*/gold_*/
+runs/_roundtrip/

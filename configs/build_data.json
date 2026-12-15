@@ -1,0 +1,24 @@
+{
+  "raw_dir": "raw",
+  "out_dir": "data",
+  "prompts_dir": "prompts",
+  "seed": 42,
+  "val_fraction": 0.1,
+  "keep_modifiers": true,
+  "report": "data/build_report.json",
+  "expected_pairs": {
+    "headlines": {
+      "train": 756,
+      "test": 375
+    },
+    "images": {
+      "train": 750,
+      "test": 375
+    },
+    "answers-students": {
+      "train": 330,
+      "test": 344
+    }
+  },
+  "sample_per_dataset": 7
+}

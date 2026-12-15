@@ -6,10 +6,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# Dane od osoby przygotowującej dane (format opisany w README).
-DATA_DIR = Path(os.environ.get("ISTS_DATA", REPO_ROOT / "data")).resolve()
-# Małe wyniki runów (config, log, predykcje) – trafiają do gita.
-RUNS_DIR = Path(os.environ.get("ISTS_RUNS", REPO_ROOT / "runs")).resolve()
+# Dane treningowe (budowane przez scripts/build_data.py).
+DATA_DIR = REPO_ROOT / "data"
+# Małe wyniki runów (config, log, predykcje, metryki) – trafiają do gita.
+RUNS_DIR = REPO_ROOT / "runs"
 # Duże pliki (checkpointy, wagi) – poza gitem, na klastrze na scratchu.
 WORK_DIR = Path(os.environ.get("ISTS_WORK", REPO_ROOT / "work")).resolve()
 
@@ -56,7 +56,6 @@ class RunConfig:
     scenario: str
     seed: int
     hyperparams: Hyperparams = field(default=None)
-    data_dir: str = str(DATA_DIR)
 
     def __post_init__(self):
         if self.method not in METHODS:
