@@ -19,6 +19,9 @@ export HF_HOME="$ISTS_WORK/hf"
 # Wypisuje "<liczba kart> <limit czasu>" dla pary (model, metoda).
 resources() {
     case "$1:$2" in
+        # Test infrastruktury: krótki limit czasu pozwala wejść w luki w kolejce (backfill).
+        qwen3-0.6b:full) echo "4 02:00:00" ;;
+        qwen3-0.6b:*)    echo "1 02:00:00" ;;
         *:full)          echo "4 24:00:00" ;;  # FSDP, 1 przykład na kartę = efektywny batch 4
         qwen3-32b:lora)  echo "4 24:00:00" ;;  # 64 GB wag w bf16 nie mieści się na jednej karcie
         qwen3-32b:qlora) echo "1 24:00:00" ;;
