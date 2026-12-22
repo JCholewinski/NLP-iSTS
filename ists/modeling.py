@@ -50,6 +50,15 @@ def _device_map() -> str | None:
     return "auto" if torch.cuda.is_available() and not distributed else None
 
 
+def _load_causal_lm(path, **kwargs):
+    """AutoModelForCausalLM.from_pretrained bez kerneli z Hugging Face Hub.
+
+    Transformers 5 domyślnie podmienia warstwy na kernele pobierane z Hubu, a joby na klastrze
+    działają bez internetu (HF_HUB_OFFLINE=1). Zostajemy przy standardowych kernelach PyTorcha.
+    """
+    return AutoModelForCausalLM.from_pretrained(path, use_kernels=False, **kwargs)
+
+
 def load_model_for_training(model_path: str, method: str):
     """Model bazowy do treningu.
 
@@ -57,7 +66,7 @@ def load_model_for_training(model_path: str, method: str):
     lora:  wagi w bf16; adaptery dodaje SFTTrainer (peft_config).
     qlora: wagi w 4 bitach; adaptery jak w lora.
     """
-    return AutoModelForCausalLM.from_pretrained(
+    return _load_causal_lm(
         model_path,
         dtype=torch.float32 if method == "full" else compute_dtype(),
         quantization_config=_quantization_config() if method == "qlora" else None,
@@ -68,11 +77,9 @@ def load_model_for_training(model_path: str, method: str):
 def load_model_for_inference(run: RunConfig):
     """Wytrenowany model z run.model_dir, gotowy do generowania."""
     if run.method == "full":
-        model = AutoModelForCausalLM.from_pretrained(
-            run.model_dir, dtype=compute_dtype(), device_map=_device_map()
-        )
+        model = _load_causal_lm(run.model_dir, dtype=compute_dtype(), device_map=_device_map())
     else:
-        base = AutoModelForCausalLM.from_pretrained(
+        base = _load_causal_lm(
             run.model_path,
             dtype=compute_dtype(),
             quantization_config=_quantization_config() if run.method == "qlora" else None,
