@@ -97,6 +97,19 @@ def make_sft_config(
     )
 
 
+def init_fsdp_process_group() -> None:
+    """Grupa procesów dla FSDP z dwoma backendami: NCCL dla GPU i gloo dla CPU.
+
+    Przy cpu_offload gradienty i wagi leżą w RAM-ie, więc przycinanie gradientów i zapis
+    modelu wymieniają dane między procesami na CPU, czego sam NCCL nie obsługuje. Trainer
+    tworzy grupę tylko z NCCL i robi to przed konfiguracją FSDP, dlatego zakładamy ją sami
+    wcześniej (accelerate wybiera ten sam backend, gdy FSDP konfiguruje się przez nią).
+    """
+    if not torch.distributed.is_initialized():
+        torch.cuda.set_device(int(os.environ["LOCAL_RANK"]))
+        torch.distributed.init_process_group(backend="cuda:nccl,cpu:gloo")
+
+
 def select_best_epoch(log_history: list[dict]) -> dict:
     """Zwraca wpis ewaluacji z najmniejszą stratą na val (epoka, krok, strata)."""
     evals = [entry for entry in log_history if "eval_loss" in entry]
@@ -134,6 +147,8 @@ def main() -> None:
         run.hyperparams.max_epochs = args.epochs
     world_size = int(os.environ.get("WORLD_SIZE", 1))
     set_seed(run.seed)
+    if run.method == "full" and world_size > 1:
+        init_fsdp_process_group()
 
     # SFTConfig tworzymy przed modelem: przy FSDP przygotowuje środowisko rozproszone.
     sft_config = make_sft_config(run, world_size, args.micro_batch_size, args.fsdp_cpu_offload)
