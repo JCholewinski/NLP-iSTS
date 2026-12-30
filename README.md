@@ -68,11 +68,12 @@ rm -rf runs/qwen3-0.6b_*                   # po teście
 
 ### 3. Wybór wariantu system chunks
 
-Trening próbny 8B z LoRA w obu wariantach. Wygrywa wariant z wyższym F1 Typ+Score na val:
+8B z LoRA w obu wariantach, po 5 seedów. Wygrywa wariant z wyższym średnim F1 Typ+Score **na val**.
+Jeden seed nie wystarcza: w pilocie różnica na val wyniosła ok. 0,01. Wyników na teście nie bierzemy pod uwagę przy wyborze.
 
 ```bash
-slurm/submit.sh athena qwen3-8b lora system_a 1
-slurm/submit.sh athena qwen3-8b lora system_b 1
+slurm/submit.sh athena qwen3-8b lora system_a
+slurm/submit.sh athena qwen3-8b lora system_b
 $SCRATCH/ists/env/bin/python scripts/show_results.py qwen3-8b_lora_system
 ```
 
@@ -98,7 +99,7 @@ for SC in gold $SYS; do
 done
 ```
 
-Run z kroku 3 (seed 1 wybranego wariantu) nie trenuje się drugi raz: job widzi gotowy model i predykcje,
+Runy z kroku 3 nie trenują się drugi raz: job widzi gotowy model i predykcje,
 więc tylko przelicza metryki. E3, czyli druga rodzina modeli, działa tak samo z `llama3.1-8b` albo `mistral-7b`
 (najpierw `download_models.sh`, Llama wymaga `hf auth login`).
 
@@ -146,7 +147,7 @@ Ustawia to funkcja `resources` w `slurm/clusters/athena.sh`.
 
 | Model i metoda | Karty | Limit czasu | Uwagi |
 | --- | --- | --- | --- |
-| 8B, LoRA / QLoRA | 1 | 8 h | |
+| 8B, LoRA / QLoRA | 1 | 4 h | LoRA: zmierzone ok. 1 h |
 | 8B, pełny FT | 4 | 24 h | FSDP, stan treningu (~128 GB) w RAM-ie węzła |
 | 32B, LoRA | 4 | 24 h | wagi w bf16 (64 GB) rozłożone na karty |
 | 32B, QLoRA | 1 | 24 h | |
@@ -155,17 +156,19 @@ Przy braku pamięci:
 - **w treningu:** dopisz `--micro-batch-size 1` do `TRAIN_ARGS` w `slurm/job.sbatch` (efektywny batch zostaje 4);
 - **w predykcjach:** dopisz `--batch-size 4` do wywołania `ists.predict`.
 
-## Jeszcze niesprawdzone na klastrze
+## Co jest sprawdzone na Athenie
 
-Lokalnie, na CPU i małym losowym modelu, przetestowane jest:
-- trening LoRA i pełnego FT na jednym procesie,
-- wybór epoki, predykcje i ewaluacja,
-- cały przebieg `job.sbatch`.
+- LoRA, QLoRA i pełny FT (FSDP na 4 kartach) na Qwen3-0.6B, razem z predykcjami i ewaluacją,
+- Qwen3-8B z LoRA.
 
-Krok 2 (test infrastruktury) sprawdza resztę:
-- QLoRA, bo bitsandbytes wymaga GPU,
-- pełny FT z FSDP na kilku kartach,
-- czy sterownik CUDA pasuje do `torch` z PyPI. Jeśli nie, zainstaluj `torch` dla starszej CUDA według https://pytorch.org/get-started/locally/.
+Niesprawdzone są jeszcze: Qwen3-8B z QLoRA i z pełnym FT oraz Qwen3-32B (pamięć i czas).
+Dla pełnego FT 8B i dla 32B najpierw zgłoś po jednym seedzie.
+
+## Dwa warianty F1 Typ+Score
+
+`penalty` daje wyższe wyniki niż `no_penalty` i to nie jest błąd. Skrypt `evalF1_penalty.pl` nie karze za
+pomylenie typu w dwóch przypadkach (EQUI z SIMI/SPE przy ocenie co najmniej 4 oraz SPE/SIMI/REL przy ocenach poniżej 3),
+a `evalF1_no_penalty.pl` karze zawsze. Porównuj tylko wyniki z tego samego wariantu.
 
 Scratch bywa czyszczony ze starych plików. Wyniki są w `runs/` w repo, a środowisko i wagi odtworzą skrypty z `scripts/`.
 

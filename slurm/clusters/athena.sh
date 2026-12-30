@@ -25,6 +25,6 @@ resources() {
         *:full)          echo "4 24:00:00" ;;  # FSDP, 1 przykład na kartę = efektywny batch 4
         qwen3-32b:lora)  echo "4 24:00:00" ;;  # 64 GB wag w bf16 nie mieści się na jednej karcie
         qwen3-32b:qlora) echo "1 24:00:00" ;;
-        *)               echo "1 08:00:00" ;;  # modele ~8B z LoRA/QLoRA
+        *)               echo "1 04:00:00" ;;  # modele ~8B z LoRA/QLoRA (8B LoRA: zmierzone ok. 1 h)
     esac
 }
